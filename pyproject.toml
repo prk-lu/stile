@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stile-llm"
+version = "0.2.0"
+description = "Share one GPU between several people, one LLM request at a time"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+stile = "stile.cli:main"
+
+[tool.setuptools]
+packages = ["stile", "stile.engines"]
