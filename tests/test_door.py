@@ -187,10 +187,18 @@ class TestDoor(DoorCase):
             self.assertEqual(r.status, 404)
 
     def test_turn_kept_after_a_tool_call(self):
-        self.chat("tool", self.ann)
-        self.assertEqual(self.stile.stile.queue.held[0], "ann")
-        self.assertEqual(self.chat("follow up", self.ann)[0], "follow up")
-        self.assertIsNone(self.stile.stile.queue.held[0])
+        self.chat("tool", self.ann)  # her laptop's question goes off to search
+        out = []
+        phone = threading.Thread(target=lambda: out.append(self.chat("phone", self.ann)))
+        phone.start()
+        self.until(lambda: self.stile.stile.queue.waiting)
+        time.sleep(1.5)
+        self.assertNotIn("phone", FakeModel.seen)
+        self.chat("", self.ann, messages=[{"role": "user", "content": "tool"},
+                                          {"role": "assistant", "content": "", "tool_calls": []},
+                                          {"role": "tool", "content": "results"}])
+        phone.join()
+        self.assertEqual(FakeModel.seen, ["tool", "results", "phone"])
 
     def test_thinking_level_is_dropped_if_refused(self):
         FakeModel.refuse_effort = True

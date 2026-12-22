@@ -8,8 +8,8 @@ class TestQueue(unittest.TestCase):
     def setUp(self):
         self.q = Queue(patience=45, hold=10)
 
-    def join(self, person, slot="a", at=0):
-        t = Ticket(person, slot, at)
+    def join(self, person, slot="a", at=0, question="", follow_up=False):
+        t = Ticket(person, slot, at, question, follow_up)
         self.q.join(t)
         return t
 
@@ -46,13 +46,17 @@ class TestQueue(unittest.TestCase):
         self.assertIs(self.q.next(0, "a"), swap)
 
     def test_turn_is_kept_for_a_follow_up(self):
-        a = self.join("ann")
+        a = self.join("ann", question="q1")
         self.q.start(a, 0)
         b = self.join("bob", at=1)
+        other = self.join("ann", at=1, question="q2")  # her phone: same person, another question
         self.q.finish(2, follow_up=True)
         self.assertIsNone(self.q.next(3, "a"))
-        more = self.join("ann", at=4)
+        more = self.join("ann", at=4, question="q1", follow_up=True)
         self.assertIs(self.q.next(4, "a"), more)
+        self.assertEqual(self.q.ahead(more, 4, "a"), [])
+        self.assertEqual(self.q.ahead(b, 4, "a"), [more])
+        self.assertEqual(self.q.ahead(other, 4, "a"), [more, b])
         self.q.leave(more)
         self.assertIs(self.q.next(12, "a"), b)  # she didn't come back
 

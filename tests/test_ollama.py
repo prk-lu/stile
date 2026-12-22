@@ -94,7 +94,7 @@ class TestOllama(DoorCase):
         self.assertEqual(json.loads(call["function"]["arguments"]), {"a": "é"})
         self.assertEqual(chunks[2]["choices"][0]["finish_reason"], "tool_calls")
         self.assertEqual(chunks[3]["usage"]["completion_tokens"], 3)
-        self.assertEqual(self.stile.stile.queue.held[0], "ann")
+        self.assertEqual(self.stile.stile.queue.held[0].person, "ann")
         with self.post("", self.ann, model="gemma:latest", messages=[
                 {"role": "assistant", "content": None, "tool_calls": [call]},
                 {"role": "tool", "tool_call_id": call["id"], "content": "4"},

@@ -4,7 +4,7 @@ While someone waits, the stream carries comment lines such as
     : stile {"state": "waiting", "ahead": 1, "seconds": 20}
 Apps that don't know stile skip them, as the streaming standard says to.
 """
-import json, queue as pipes, select, socket, sys, threading, time
+import hashlib, json, queue as pipes, select, socket, sys, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from . import __version__
@@ -105,7 +105,7 @@ class Stile:
         """Wait, load, then pass the reply to send(piece) as it arrives."""
         model = body["model"]
         engine, _ = self.engines.find(model)
-        ticket = Ticket(person.name, engine.slot(model), time.monotonic())
+        ticket = Ticket(person.name, engine.slot(model), time.monotonic(), *question_of(body))
         self.wait(ticket, tell)
         follow_up = False
         try:
@@ -175,6 +175,15 @@ class Stile:
             show = lambda t, since: {"person": t.person, "needs": t.slot, "seconds": round(now - since)}
             return {"now": show(q.current, q.started) if q.current else None,
                     "waiting": [show(t, t.joined) for t in q.waiting]}
+
+
+def question_of(body):
+    """(a fingerprint of the question, whether this carries on after a tool call). Each request
+    has the whole chat in it, so the last user message says which question it belongs to."""
+    messages = [m for m in body.get("messages") or [] if isinstance(m, dict)]
+    users = [m.get("content") for m in messages if m.get("role") == "user"]
+    text = json.dumps(users[-1:], sort_keys=True)  # only the last, since apps may shorten older messages
+    return hashlib.sha256(text.encode()).hexdigest(), bool(messages) and messages[-1].get("role") == "tool"
 
 
 def calls_tool(piece):

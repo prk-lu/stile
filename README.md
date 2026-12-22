@@ -82,7 +82,7 @@ These are in `~/.config/stile/config.json`. Restart stile after changing them.
 |---|---|---|
 | `host`, `port` | `127.0.0.1`, `9000` | Where it listens |
 | `patience` | `45` | Seconds a model swap can be put off |
-| `hold` | `10` | Seconds a turn is kept while an app runs a tool |
+| `hold` | `10` | Seconds a turn is kept while a question waits on a tool, such as a web search |
 
 stile has no encryption of its own. To reach it from other devices, put it behind something like Tailscale rather than opening the port.
 
