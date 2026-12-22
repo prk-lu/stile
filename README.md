@@ -1,14 +1,23 @@
 # stile
 
-Share one GPU between several people running local LLMs.
+> **stile** *(noun)*: a step over a fence that lets one person across at a time.
+
+Share one GPU between several people running local LLMs. One request at a time, and no double dipping.
 
 Apps send their requests to stile instead of straight to the model. stile runs them one at a time, in fair turns, and swaps models when it needs to.
 
 ```
-You    ──┐                 ┌── Ollama
-Sam    ──┼──►   stile   ──►┤
-Phone  ──┘                 └── Strata, llama.cpp, vLLM...
+                      ┌─ The PC with the GPU ───────────────────────┐
+Alex's phone   ───┐   │                                             │
+                  │   │   ┌─ stile ──────┐      ┌─ GPU ─────────┐   │
+Sam's laptop   ───┼───┼──►│ 1. Alex      │ ───► │ one model,    │   │
+                  │   │   │ 2. Sam       │      │ one answer    │   │
+Jo's tablet    ───┘   │   │ 3. Jo        │      │ at a time     │   │
+                      │   └──────────────┘      └───────────────┘   │
+                      └─────────────────────────────────────────────┘
 ```
+
+The model runs in Ollama, or in any server with an OpenAI-style API, such as Strata.
 
 ## What it does
 
